@@ -5,221 +5,1367 @@
     <meta charset="utf-8">
     <title>LinguaLens</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500&family=Noto+Sans+Tamil:wght@400;500&family=Noto+Sans+Malayalam:wght@400;500&family=Noto+Sans+Telugu:wght@400;500&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
     <style>
+        :root {
+            --bg: #0F1115;
+            --surface: #16191F;
+            --line: #1E232B;
+            --line2: #2a303a;
+            --ink: #E8EAED;
+            --mute: #9AA0A6;
+            --pos: #2E9E6B;
+            --neg: #D14949;
+            --neu: #7D8B99;
+            --unc: #D98A2B;
+            --sans: "Inter", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Sans Telugu", system-ui, "Segoe UI", sans-serif;
+            --mono: "JetBrains Mono", Consolas, monospace;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html {
+            background: var(--bg)
+        }
+
         body {
-            background: #f6f7fb;
+            margin: 0;
+            color: var(--ink);
+            font: 14px/1.55 var(--sans);
+            background: var(--bg);
+            -webkit-font-smoothing: antialiased
         }
 
-        .badge-Positive {
-            background: #198754
+        button,
+        input,
+        select,
+        textarea {
+            font: inherit;
+            color: inherit
         }
 
-        .badge-Negative {
-            background: #dc3545
+        .wrap {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 0 28px
         }
 
-        .badge-Neutral {
-            background: #6c757d
+        /* masthead */
+        .mast {
+            border-bottom: 1px solid var(--line)
         }
 
-        .badge-Uncertain {
-            background: #fd7e14
+        .mast .wrap {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            padding-top: 22px;
+            padding-bottom: 16px;
+            gap: 20px;
+            flex-wrap: wrap
         }
 
-        td.text {
-            max-width: 520px;
-            word-break: break-word;
-        }
-
-        .tok {
-            padding: 2px 4px;
-            border-radius: 4px;
-            margin: 2px;
-            display: inline-block;
-        }
-
-        .filters button.active {
+        .mark {
+            font-size: 20px;
             font-weight: 600;
+            letter-spacing: -.2px
+        }
+
+        .mark em {
+            font-style: normal;
+            color: var(--mute);
+            font-weight: 400
+        }
+
+        .sub {
+            color: var(--mute);
+            font-size: 13px;
+            margin-left: 14px
+        }
+
+        .chip {
+            font: 12px var(--mono);
+            color: var(--mute);
+            border: 1px solid var(--line2);
+            padding: 3px 10px;
+            border-radius: 2px
+        }
+
+        .chip i {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--unc);
+            margin-right: 7px
+        }
+
+        .chip.on i {
+            background: var(--pos)
+        }
+
+        /* sections */
+        section {
+            margin-top: 30px
+        }
+
+        .sh {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            border-bottom: 1px solid var(--line);
+            padding-bottom: 8px;
+            margin-bottom: 16px
+        }
+
+        .sh b {
+            font: 11px var(--mono);
+            color: var(--mute);
+            letter-spacing: .5px
+        }
+
+        .sh h2 {
+            margin: 0;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1.4px;
+            text-transform: uppercase
+        }
+
+        .sh .r {
+            margin-left: auto;
+            display: flex;
+            gap: 8px;
+            align-items: center
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--line)
+        }
+
+        .pad {
+            padding: 16px 18px
+        }
+
+        .mono {
+            font-family: var(--mono)
+        }
+
+        .mute {
+            color: var(--mute)
+        }
+
+        .hide {
+            display: none !important
+        }
+
+        /* source bar */
+        .srcbar {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 18px;
+            align-items: start;
+            padding: 14px 18px
+        }
+
+        .seg {
+            display: flex;
+            border: 1px solid var(--line2)
+        }
+
+        .seg button {
+            background: none;
+            border: 0;
+            border-right: 1px solid var(--line2);
+            padding: 8px 14px;
+            color: var(--mute);
+            cursor: pointer;
+            white-space: nowrap
+        }
+
+        .seg button:last-child {
+            border-right: 0
+        }
+
+        .seg button.on {
+            background: var(--line);
+            color: var(--ink)
+        }
+
+        .in input[type=text],
+        .in textarea {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--line2);
+            padding: 9px 11px;
+            border-radius: 0;
+            resize: vertical
+        }
+
+        .in input[type=file] {
+            width: 100%;
+            border: 1px dashed var(--line2);
+            padding: 8px;
+            background: var(--bg);
+            color: var(--mute)
+        }
+
+        .in input[type=file]::file-selector-button {
+            background: var(--line);
+            border: 1px solid var(--line2);
+            color: var(--ink);
+            padding: 4px 12px;
+            margin-right: 12px;
+            cursor: pointer
+        }
+
+        .in input:focus,
+        .in textarea:focus,
+        select:focus {
+            outline: 1px solid var(--mute);
+            outline-offset: 0
+        }
+
+        .acts {
+            display: flex;
+            gap: 8px
+        }
+
+        .btn {
+            border: 1px solid var(--line2);
+            background: none;
+            padding: 8px 14px;
+            cursor: pointer;
+            white-space: nowrap
+        }
+
+        .btn:hover {
+            border-color: var(--mute)
+        }
+
+        .btn.pri {
+            background: var(--ink);
+            color: var(--bg);
+            border-color: var(--ink);
+            font-weight: 500
+        }
+
+        .btn.pri:hover {
+            background: #fff
+        }
+
+        .btn:disabled {
+            opacity: .5;
+            cursor: wait
+        }
+
+        .btn.sm {
+            padding: 4px 10px;
+            font-size: 12px
+        }
+
+        #status {
+            padding: 0 18px 12px;
+            font-size: 12px;
+            color: var(--mute);
+            min-height: 22px
+        }
+
+        #status.err {
+            color: var(--neg)
+        }
+
+        /* overview */
+        .ov {
+            display: grid;
+            grid-template-columns: 5fr 7fr;
+            gap: 16px
+        }
+
+        .pv {
+            min-height: 300px;
+            display: flex;
+            flex-direction: column
+        }
+
+        .pvh {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            font-size: 12px;
+            color: var(--mute);
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--line)
+        }
+
+        .pvh b {
+            color: var(--ink);
+            font-weight: 500;
+            font-family: var(--mono)
+        }
+
+        .pvb {
+            padding: 14px 16px;
+            overflow: auto;
+            flex: 1
+        }
+
+        .ph {
+            margin: auto;
+            text-align: center;
+            color: var(--mute);
+            padding: 40px 20px;
+            max-width: 300px
+        }
+
+        .ph svg {
+            opacity: .5;
+            margin-bottom: 10px
+        }
+
+        .frame {
+            position: relative;
+            padding-top: 56.25%;
+            background: #000 center/cover
+        }
+
+        .frame iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0
+        }
+
+        .badges {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 10px
+        }
+
+        .badge {
+            font: 11px var(--mono);
+            border: 1px solid var(--line2);
+            padding: 1px 8px;
+            color: var(--mute)
+        }
+
+        .lines {
+            font: 12px/1.7 var(--mono);
+            color: var(--mute)
+        }
+
+        .lines div {
+            display: grid;
+            grid-template-columns: 34px 1fr;
+            gap: 8px
+        }
+
+        .lines span:first-child {
+            color: #4b525c;
+            text-align: right
+        }
+
+        .lines span:last-child {
+            color: var(--ink);
+            font-family: var(--sans);
+            font-size: 13px;
+            white-space: pre-wrap;
+            word-break: break-word
+        }
+
+        table.mini {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 12px
+        }
+
+        table.mini th,
+        table.mini td {
+            border-bottom: 1px solid var(--line);
+            padding: 5px 8px;
+            text-align: left;
+            max-width: 240px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap
+        }
+
+        table.mini th {
+            color: var(--mute);
+            font-weight: 500;
+            font-family: var(--mono);
+            font-size: 11px
+        }
+
+        table.mini .col {
+            background: rgba(46, 158, 107, .1);
+            color: var(--ink)
+        }
+
+        select {
+            background: var(--bg);
+            border: 1px solid var(--line2);
+            padding: 2px 6px;
+            font: 12px var(--mono)
+        }
+
+        .strip {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            border: 1px solid var(--line);
+            background: var(--surface)
+        }
+
+        .m {
+            padding: 12px 16px;
+            border-right: 1px solid var(--line);
+            border-top: 2px solid var(--c, var(--line2))
+        }
+
+        .m:last-child {
+            border-right: 0
+        }
+
+        .m .k {
+            font-size: 11px;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: var(--mute)
+        }
+
+        .m .v {
+            font: 500 26px var(--mono);
+            line-height: 1.2;
+            margin-top: 2px
+        }
+
+        .m .p {
+            font: 11px var(--mono);
+            color: var(--mute)
+        }
+
+        .charts {
+            display: grid;
+            grid-template-columns: 4fr 6fr;
+            gap: 16px;
+            margin-top: 16px
+        }
+
+        .ch {
+            position: relative;
+            height: 250px;
+            padding: 14px
+        }
+
+        .chh {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 16px 0;
+            font-size: 12px;
+            color: var(--mute)
+        }
+
+        .tg button {
+            background: none;
+            border: 0;
+            border-bottom: 1px solid transparent;
+            color: var(--mute);
+            padding: 2px 8px;
+            cursor: pointer;
+            font-size: 12px
+        }
+
+        .tg button.on {
+            color: var(--ink);
+            border-color: var(--ink)
+        }
+
+        /* inspector */
+        .ins {
+            display: grid;
+            grid-template-columns: 7fr 5fr;
+            gap: 16px;
+            align-items: start
+        }
+
+        .tools {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--line);
+            flex-wrap: wrap
+        }
+
+        .tools input {
+            background: var(--bg);
+            border: 1px solid var(--line2);
+            padding: 6px 10px;
+            min-width: 200px;
+            flex: 1;
+            max-width: 280px
+        }
+
+        .pills button {
+            background: none;
+            border: 1px solid var(--line2);
+            color: var(--mute);
+            padding: 3px 11px;
+            margin-right: 6px;
+            cursor: pointer;
+            font-size: 12px
+        }
+
+        .pills button.on {
+            color: var(--ink);
+            border-color: var(--ink)
+        }
+
+        .pills button span {
+            font-family: var(--mono);
+            margin-left: 5px;
+            opacity: .7
+        }
+
+        .list {
+            max-height: 640px;
+            overflow: auto
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 38px 1fr 150px 70px;
+            gap: 10px;
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--line);
+            cursor: pointer;
+            align-items: start;
+            border-left: 2px solid transparent
+        }
+
+        .row:hover {
+            background: rgba(255, 255, 255, .02)
+        }
+
+        .row.sel {
+            background: rgba(255, 255, 255, .04);
+            border-left-color: var(--ink)
+        }
+
+        .row .n {
+            font: 12px var(--mono);
+            color: var(--mute);
+            padding-top: 2px
+        }
+
+        .row .t {
+            word-break: break-word
+        }
+
+        .row .c {
+            font: 12px var(--mono);
+            text-align: right;
+            padding-top: 2px
+        }
+
+        .tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: .4px;
+            padding: 1px 8px;
+            border: 1px solid var(--c);
+            color: var(--c)
+        }
+
+        .tag.fl {
+            background: rgba(217, 138, 43, .12)
+        }
+
+        .qm {
+            font: 11px var(--mono);
+            color: var(--mute);
+            margin-left: 6px;
+            border-bottom: 1px dotted var(--mute);
+            cursor: help
+        }
+
+        .fmark {
+            display: block;
+            font-size: 11px;
+            color: var(--unc);
+            margin-top: 4px
+        }
+
+        .empty {
+            padding: 40px;
+            text-align: center;
+            color: var(--mute)
+        }
+
+        .det {
+            position: sticky;
+            top: 14px;
+            padding: 18px
+        }
+
+        .det h3 {
+            margin: 0 0 4px;
+            font: 11px var(--mono);
+            color: var(--mute);
+            font-weight: 400;
+            letter-spacing: .5px;
+            text-transform: uppercase
+        }
+
+        .det .tx {
+            font-size: 17px;
+            line-height: 1.6;
+            margin: 10px 0 16px;
+            word-break: break-word
+        }
+
+        mark {
+            background: none;
+            color: inherit;
+            padding: 0 1px;
+            border-bottom: 2px solid
+        }
+
+        mark.p {
+            border-color: var(--pos);
+            background: rgba(46, 158, 107, .14)
+        }
+
+        mark.n {
+            border-color: var(--neg);
+            background: rgba(209, 73, 73, .14)
+        }
+
+        .dist {
+            display: flex;
+            height: 6px;
+            background: var(--line);
+            margin: 6px 0 4px
+        }
+
+        .dist i {
+            display: block;
+            height: 100%
+        }
+
+        .dl {
+            display: flex;
+            justify-content: space-between;
+            font: 11px var(--mono);
+            color: var(--mute)
+        }
+
+        .flag {
+            border-left: 2px solid var(--unc);
+            background: rgba(217, 138, 43, .08);
+            padding: 9px 12px;
+            margin: 16px 0;
+            font-size: 13px
+        }
+
+        .flag b {
+            display: block;
+            font-size: 11px;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: var(--unc);
+            margin-bottom: 3px;
+            font-weight: 600
+        }
+
+        .flag ul {
+            margin: 0;
+            padding-left: 16px
+        }
+
+        .why {
+            margin-top: 16px
+        }
+
+        .why h4 {
+            margin: 0 0 6px;
+            font-size: 11px;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: var(--mute);
+            font-weight: 600
+        }
+
+        .why p {
+            margin: 0 0 8px
+        }
+
+        .why q {
+            font-style: normal;
+            font-weight: 500
+        }
+
+        .drv {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px
+        }
+
+        .drv span {
+            font-size: 12px;
+            border: 1px solid var(--line2);
+            padding: 2px 8px
+        }
+
+        .drv span.p {
+            border-color: var(--pos)
+        }
+
+        .drv span.n {
+            border-color: var(--neg)
+        }
+
+        .drv small {
+            font-family: var(--mono);
+            margin-left: 6px;
+            color: var(--mute)
+        }
+
+        /* menu */
+        .menu {
+            position: relative
+        }
+
+        .menu .pop {
+            position: absolute;
+            right: 0;
+            top: calc(100% + 4px);
+            background: var(--surface);
+            border: 1px solid var(--line2);
+            min-width: 190px;
+            z-index: 5
+        }
+
+        .menu .pop button {
+            display: block;
+            width: 100%;
+            text-align: left;
+            background: none;
+            border: 0;
+            padding: 9px 14px;
+            cursor: pointer
+        }
+
+        .menu .pop button:hover {
+            background: var(--line)
+        }
+
+        footer {
+            margin: 40px 0 30px;
+            color: var(--mute);
+            font-size: 12px;
+            border-top: 1px solid var(--line);
+            padding-top: 14px
+        }
+
+        @media(max-width:1000px) {
+            .srcbar {
+                grid-template-columns: 1fr
+            }
+
+            .ov,
+            .charts,
+            .ins {
+                grid-template-columns: 1fr
+            }
+
+            .strip {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            .det {
+                position: static
+            }
+
+            .row {
+                grid-template-columns: 30px 1fr 110px
+            }
+
+            .row .c {
+                display: none
+            }
+        }
+
+        @media print {
+            body {
+                background: #fff;
+                color: #000
+            }
+
+            .panel,
+            .strip {
+                background: #fff;
+                border-color: #bbb
+            }
+
+            #src,
+            .tools,
+            .menu,
+            .det .btn,
+            #status {
+                display: none !important
+            }
+
+            .list {
+                max-height: none;
+                overflow: visible
+            }
+
+            .mute,
+            .m .k {
+                color: #555
+            }
         }
     </style>
 </head>
 
 <body>
-    <div class="container py-4">
-        <h2 class="mb-1">LinguaLens</h2>
-        <p class="text-muted">Sentiment analysis with explanations for Tanglish, Hinglish and Manglish text.</p>
-
-        <div class="card p-3 mb-4">
-            <ul class="nav nav-tabs mb-3" id="tabs">
-                <li class="nav-item"><button class="nav-link active" data-mode="file">CSV file</button></li>
-                <li class="nav-item"><button class="nav-link" data-mode="text">Paste text</button></li>
-                <li class="nav-item"><button class="nav-link" data-mode="url">YouTube link</button></li>
-            </ul>
-            <div id="in-file"><input type="file" id="file" accept=".csv" class="form-control"></div>
-            <div id="in-text" class="d-none"><textarea id="text" rows="5" class="form-control"
-                    placeholder="One comment per line"></textarea></div>
-            <div id="in-url" class="d-none"><input type="text" id="url" class="form-control"
-                    placeholder="https://youtu.be/..."></div>
-            <div class="mt-3">
-                <button id="go" class="btn btn-primary">Analyze</button>
-                <span id="status" class="ms-3 text-muted"></span>
-            </div>
-        </div>
-
-        <div id="results" class="d-none">
-            <div class="row g-4 mb-4">
-                <div class="col-md-4">
-                    <div class="card p-3"><canvas id="chart"></canvas></div>
-                </div>
-                <div class="col-md-8">
-                    <div class="card p-3 h-100">
-                        <h5>Summary</h5>
-                        <div id="summary" class="mb-2"></div>
-                        <div class="text-muted small" id="meta"></div>
-                        <div class="mt-auto"><button id="dl" class="btn btn-outline-secondary btn-sm">Download
-                                CSV</button></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card p-3">
-                <div class="filters mb-3" id="filters"></div>
-                <table class="table align-middle">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Comment</th>
-                            <th>Sentiment</th>
-                            <th>Conf.</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody id="rows"></tbody>
-                </table>
-            </div>
+    <div class="mast">
+        <div class="wrap">
+            <div><span class="mark">Lingua<em>Lens</em></span><span class="sub">Sentiment desk for code-mixed Indian
+                    comments</span></div>
+            <span class="chip" id="engine"><i></i>checking engine…</span>
         </div>
     </div>
 
+    <div class="wrap">
+        <section id="src">
+            <div class="sh"><b>01</b>
+                <h2>Source</h2>
+            </div>
+            <div class="panel">
+                <div class="srcbar">
+                    <div class="seg" id="tabs">
+                        <button data-m="url">YouTube URL</button>
+                        <button data-m="text" class="on">Paste comments</button>
+                        <button data-m="file">Upload CSV</button>
+                    </div>
+                    <div class="in">
+                        <div id="in-url" class="hide"><input type="text" id="url"
+                                placeholder="https://www.youtube.com/watch?v=…"></div>
+                        <div id="in-text"><textarea id="text" rows="3"
+                                placeholder="One comment per line — Tanglish, Hinglish, Manglish, English, emojis"></textarea>
+                        </div>
+                        <div id="in-file" class="hide"><input type="file" id="file" accept=".csv,.tsv,.txt"></div>
+                    </div>
+                    <div class="acts">
+                        <button class="btn" id="sample">Load sample dataset</button>
+                        <button class="btn pri" id="go">Analyze</button>
+                    </div>
+                </div>
+                <div id="status"></div>
+            </div>
+        </section>
+
+        <section>
+            <div class="sh"><b>02</b>
+                <h2>Overview</h2>
+                <div class="r">
+                    <div class="menu">
+                        <button class="btn sm" id="repBtn">Download report ▾</button>
+                        <div class="pop hide" id="repPop">
+                            <button data-f="csv">CSV — per comment</button>
+                            <button data-f="json">JSON — summary + comments</button>
+                            <button data-f="print">Print / save as PDF</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="ov">
+                <div class="panel pv">
+                    <div class="pvh" id="pvh"></div>
+                    <div class="pvb" id="pvb"></div>
+                </div>
+                <div>
+                    <div class="strip" id="strip"></div>
+                    <div class="charts">
+                        <div class="panel">
+                            <div class="chh"><span>Distribution</span></div>
+                            <div class="ch"><canvas id="c1"></canvas></div>
+                        </div>
+                        <div class="panel">
+                            <div class="chh"><span id="c2t"></span><span class="tg" id="tg"><button data-v="mix"
+                                        class="on">By language mix</button><button data-v="conf">By
+                                        confidence</button></span></div>
+                            <div class="ch"><canvas id="c2"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="sh"><b>03</b>
+                <h2>Comment inspector</h2>
+            </div>
+            <div class="ins">
+                <div class="panel">
+                    <div class="tools">
+                        <div class="pills" id="pills"></div>
+                        <input type="text" id="q" placeholder="Search comments">
+                    </div>
+                    <div class="list" id="list"></div>
+                </div>
+                <div class="panel det" id="det">
+                    <div class="empty">Select a comment to see what drove its label.</div>
+                </div>
+            </div>
+        </section>
+
+        <footer>Labels below the confidence threshold are flagged as Uncertain rather than forced into a class. Word
+            drivers show which words and emojis moved the result.</footer>
+    </div>
+
     <script>
-        let mode = 'file', chart, data = [], filter = 'All';
-        const $ = id => document.getElementById(id);
-        const COLORS = { Positive: '#198754', Negative: '#dc3545', Neutral: '#6c757d', Uncertain: '#fd7e14' };
+        /* ================= lexicon (offline demo engine) ================= */
+        const parse = s => { const m = {}; s.split(',').forEach(x => { x = x.trim(); if (!x) return; const [w, v, l] = x.split('|'); m[w] = [parseFloat(v), l || 'x']; }); return m; };
+        const LEX = parse(`
+semma|2|ta,sema|2|ta,mass|2|ta,vera level|2.5|ta,nalla|1.2|ta,nallaa|1.2|ta,nalladhu|1.2|ta,kalakkal|2|ta,kalakkitinga|2|ta,thalaiva|1.5|ta,pidichiruku|1.5|ta,pidichirukku|1.5|ta,vaazhthukal|1.5|ta,அருமை|2|ta,சூப்பர்|1.8|ta,நன்றாக|1.5|ta,நல்ல|1.2|ta,
+zabardast|2.5|hi,jabardast|2.5|hi,kamaal|2|hi,shandar|2|hi,badhiya|1.5|hi,mast|1.5|hi,mazedaar|1.5|hi,dhamaal|2|hi,bindaas|1.5|hi,achha|1.2|hi,accha|1.2|hi,acha|1.2|hi,लाजवाब|2|hi,शानदार|2|hi,अच्छा|1.5|hi,अच्छी|1.5|hi,
+adipoli|2.5|ml,poli|2.5|ml,polichu|2.5|ml,pwoli|2.5|ml,kollam|1.5|ml,kidilam|2.5|ml,thakarthu|2.5|ml,ishtam|1.5|ml,ishtamayi|1.5|ml,ishtapettu|1.5|ml,കൊള്ളാം|1.5|ml,നന്നായി|1.3|ml,മനോഹരം|2|ml,പൊളി|2.5|ml,
+bagundi|1.5|te,adurs|2.5|te,
+super|1.5|en,superb|2|en,awesome|2|en,amazing|2|en,love|1.5|en,loved|2|en,beautiful|1.5|en,best|1.5|en,great|1.5|en,excellent|2|en,perfect|2|en,nice|1|en,good|1|en,wow|1|en,fire|1.5|en,legend|1.5|en,gem|1.5|en,masterpiece|2.5|en,blockbuster|2|en,goosebumps|2.2|en,hit|1|en,thanks|0.8|en,thank|0.8|en,brilliant|2|en,fantastic|2|en,hats off|2|en,
+mokka|-2|ta,mokkai|-2|ta,kuppai|-2.5|ta,kevalam|-2|ta,thappu|-1|ta,மொக்கை|-2|ta,
+bakwas|-2.5|hi,bakwaas|-2.5|hi,bekar|-2|hi,ghatiya|-2.5|hi,faltu|-2|hi,kharab|-2|hi,dhokha|-2|hi,ganda|-1.5|hi,बेकार|-2|hi,बकवास|-2.5|hi,bura|-1.5|hi,
+mosam|-2|ml,mosham|-2|ml,മോശം|-2|ml,kollilla|-1.5|ml,
+bad|-1.5|en,worst|-2.5|en,waste|-2|en,time waste|-2.5|en,boring|-1.5|en,bore|-1.5|en,hate|-2|en,terrible|-2.5|en,awful|-2.5|en,disappointed|-2|en,disappointing|-2|en,cringe|-1.5|en,trash|-2|en,flop|-2|en,slow|-1|en,irritating|-1.5|en,annoying|-1.5|en,overrated|-1.5|en,nonsense|-2|en,pathetic|-2.5|en,useless|-2|en,stupid|-1.5|en,dull|-1.2|en`);
+        const EMO = { '❤': 1.5, '😍': 2, '🥰': 2, '🔥': 1.5, '👏': 1.5, '💯': 1.5, '👍': 1.5, '🙏': .8, '😊': 1, '😁': 1, '💖': 1.5, '💕': 1.5, '🤩': 2, '🎉': 1, '😎': 1, '💔': -1.5, '😡': -2, '🤬': -2, '😢': -1.2, '👎': -2, '🤮': -2.5, '😒': -1.5, '🙄': -1, '🤡': -1.5, '😞': -1.2, '😠': -1.8, '😤': -1, '😂': .4, '🤣': .4, '😭': -.3, '😅': 0, '🥲': 0 };
+        const AMB = new Set(['😂', '🤣', '😭', '😅', '🥲']);
+        const INT = { romba: 1.5, bahut: 1.4, 'बहुत': 1.4, ekdum: 1.4, valare: 1.4, very: 1.3, too: 1.2, extremely: 1.5, bohot: 1.4, konjam: .6, kurachu: .6, thoda: .6 };
+        const PRENEG = new Set(['not', 'never', 'no', 'dont', "don't", 'cant', "can't", 'isnt', "isn't", 'wasnt', "wasn't", 'hardly']);
+        const POSTNEG = new Set(['illa', 'illai', 'nahi', 'nahin', 'alla', 'இல்லை', 'नहीं', 'അല്ല']);
+        const CONTRAST = new Set(['but', 'however', 'lekin', 'magar', 'aana', 'aanaal', 'pakshe', 'ஆனா', 'ஆனால்', 'लेकिन', 'പക്ഷേ']);
+        const COMMON = {};
+        `the is a an for to of and in on this that it i we you he she they my me song movie video film scene music director sir bro anyone next part waiting release date climax second half first overall editing acting quality hype result guys job everyone today watching here came again only so also just what why how when who with from are was be will have has had do does did all one more even still really actually ever keep going ji anna akka thala
+da:ta enna:ta idhu:ta ithu:ta ku:ta irukku:ta iruku:ta ippo:ta athu:ta oru:ta naan:ta nee:ta padam bhai:hi yaar:hi kya:hi hai:hi yeh:hi ye:hi ko:hi ka:hi ki:hi aur:hi itna:hi gaana:hi sunke:hi aa:hi gaye:hi dil:hi jeet:hi liya:hi hoon:hi mein:hi bhi:hi kadha:ml ente:ml evide:ml aanu:ml ee:ml ningal:ml chetta:ml ponnu:ml onnu:ml njan:ml ayi:ml aayi:ml undu:ml`
+            .split(/\s+/).forEach(x => { if (!x) return; const [w, l] = x.split(':'); COMMON[w] = l || 'en'; });
+        const MIX = { ta: 'Tanglish', hi: 'Hinglish', ml: 'Manglish', te: 'Tenglish' }, PURE = { ta: 'Tamil', hi: 'Hindi', ml: 'Malayalam', te: 'Telugu' };
+        const TOK = /(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)|([\p{L}\p{M}\p{N}']+)/gu;
+
+        function tokenize(text) {
+            const out = []; let m; TOK.lastIndex = 0;
+            while ((m = TOK.exec(text))) {
+                const emo = !!m[1], raw = m[0];
+                out.push({ raw, emo, s: m.index, e: m.index + raw.length, t: emo ? raw.replace(/\uFE0F/g, '') : raw.toLowerCase().replace(/’/g, "'") });
+            }
+            return out;
+        }
+
+        function analyzeLocal(text) {
+            const toks = tokenize(text), hits = [], langs = { ta: 0, hi: 0, ml: 0, te: 0 }, unknown = [];
+            let mult = 1, multUntil = -1, contrastIdx = -1, contrastTerm = null, words = 0, ambiguous = false, native = false;
+            const bump = l => { if (langs[l] !== undefined) langs[l]++; };
+            const addHit = (i, s, e, term, w, lang, emo) => {
+                let neg = null;
+                if (!emo) {
+                    if (i <= multUntil) { w *= mult; }
+                    mult = 1; multUntil = -1;
+                    for (const j of [i - 1, i - 2]) { const p = toks[j]; if (p && !p.emo && PRENEG.has(p.t)) { neg = p.raw; break; } }
+                    if (neg) w = -w * 0.7;
+                }
+                hits.push({ i, s, e, term, w, emo, negated: !!neg, negator: neg });
+                if (lang) bump(lang);
+            };
+            for (let i = 0; i < toks.length; i++) {
+                const k = toks[i];
+                if (k.emo) {
+                    const key = EMO[k.t] !== undefined ? k.t : Array.from(k.t)[0];
+                    if (AMB.has(key)) ambiguous = true;
+                    const w = EMO[key];
+                    if (w) { const n = hits.filter(h => h.emo && h.term === k.raw).length; addHit(i, k.s, k.e, k.raw, w * Math.pow(.65, n), null, true); }
+                    continue;
+                }
+                words++;
+                if (/[\u0900-\u097F]/.test(k.raw)) { bump('hi'); native = true; }
+                if (/[\u0B80-\u0BFF]/.test(k.raw)) { bump('ta'); native = true; }
+                if (/[\u0D00-\u0D7F]/.test(k.raw)) { bump('ml'); native = true; }
+                if (/[\u0C00-\u0C7F]/.test(k.raw)) { bump('te'); native = true; }
+                const nx = toks[i + 1];
+                if (nx && !nx.emo) { const bg = k.t + ' ' + nx.t; if (LEX[bg]) { addHit(i, k.s, nx.e, text.slice(k.s, nx.e), LEX[bg][0], LEX[bg][1]); i++; continue; } }
+                if (INT[k.t] !== undefined) { mult = INT[k.t]; multUntil = i + 2; continue; }
+                if (CONTRAST.has(k.t)) { if (contrastIdx < 0) { contrastIdx = i; contrastTerm = k.raw; } continue; }
+                if (POSTNEG.has(k.t)) {
+                    const last = [...hits].reverse().find(h => !h.emo);
+                    if (last && i - last.i <= 2 && !last.negated) { last.w = -last.w * 0.7; last.negated = true; last.negator = k.raw; }
+                    continue;
+                }
+                if (LEX[k.t]) { addHit(i, k.s, k.e, k.raw, LEX[k.t][0], LEX[k.t][1]); continue; }
+                if (COMMON[k.t]) { bump(COMMON[k.t]); continue; }
+                if (/^\d+$/.test(k.t) || k.t.length <= 2) continue;
+                unknown.push(k.raw);
+            }
+            if (contrastIdx >= 0) hits.forEach(h => { h.w *= h.i < contrastIdx ? .65 : 1.3; });
+            let P = 0, N = 0, textNet = 0, emoNet = 0;
+            hits.forEach(h => { if (h.w > 0) P += h.w; else N -= h.w; (h.emo ? emoNet += h.w : textNet += h.w); });
+            const total = P + N; let scores;
+            if (total < .01) scores = { Positive: 0, Negative: 0, Neutral: 1 };
+            else {
+                const n0 = .8 / (.8 + total * 1.3), rest = 1 - n0, sh = P / total, sp = sh * sh / (sh * sh + (1 - sh) * (1 - sh));
+                scores = { Positive: rest * sp, Negative: rest * (1 - sp), Neutral: n0 };
+            }
+            const top = Object.entries(scores).sort((a, b) => b[1] - a[1])[0];
+            let label = top[0], conf = top[1];
+            const flags = [];
+            if ((textNet > .8 && emoNet < -.8) || (textNet < -.8 && emoNet > .8)) flags.push('The emoji and the words disagree, which often means sarcasm.');
+            if (P > 0 && N > 0 && Math.min(P, N) / Math.max(P, N) > .6 && total >= 2) flags.push('Mixed signals: praise and criticism of similar strength.');
+            if (ambiguous && total < 2) flags.push('Emoji like 😂 or 😭 can mean joy or sadness, so the tone is unclear.');
+            if (!hits.length && unknown.length >= 2) flags.push('Mostly unfamiliar slang or spelling, so there is little to go on.');
+            if (!hits.length && unknown.length >= 2) { scores = { Positive: .275, Negative: .275, Neutral: .45 }; conf = .45; }
+            if (!flags.length && conf < .5) flags.push('Low confidence: no signal is strong enough.');
+            if (flags.length) label = 'Uncertain';
+            const reg = Object.entries(langs).sort((a, b) => b[1] - a[1])[0];
+            const hasLatin = toks.some(k => !k.emo && /[A-Za-z]/.test(k.raw));
+            let mix;
+            if (reg[1] > 0) mix = (native && !hasLatin) ? PURE[reg[0]] : MIX[reg[0]];
+            else mix = words ? 'English' : (toks.length ? 'Emoji only' : 'English');
+            const agg = {};
+            hits.forEach(h => { const k = h.term.toLowerCase(); if (!agg[k]) agg[k] = { term: h.term, w: 0, negated: h.negated, negator: h.negator, emo: h.emo }; agg[k].w += h.w; });
+            const drivers = Object.values(agg).sort((a, b) => Math.abs(b.w) - Math.abs(a.w));
+            return { scores, label, conf, flags, hits, drivers, contrast: contrastTerm, mix };
+        }
+
+        /* ================= plain-language drivers ================= */
         const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-        const conf = r => Math.max(...Object.values(r.scores || { 0: 0 }));
+        const qt = w => `<q>${esc(w.trim())}</q>`;
+        const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+        function plain(drivers, contrast, label) {
+            const pos = drivers.filter(d => d.w > 0).slice(0, 3), neg = drivers.filter(d => d.w < 0).slice(0, 3);
+            const sp = pos.some(d => d.w >= 1.5), sn = neg.some(d => d.w <= -1.5);
+            const vp = pos.length > 1 ? 'point' : 'points', vn = neg.length > 1 ? 'pull' : 'pulls';
+            const P = list(pos.map(d => qt(d.term))), N = list(neg.map(d => qt(d.term)));
+            const out = [];
+            if (pos.length && neg.length) out.push(`${P} ${sp ? 'strongly ' : ''}${vp} to praise, while ${N} ${vn} it ${sn ? 'clearly' : 'slightly'} down.`);
+            else if (pos.length) out.push(`${P} ${sp ? 'strongly ' : ''}${vp} to praise.`);
+            else if (neg.length) out.push(`${N} ${sn ? 'clearly ' : ''}${neg.length > 1 ? 'point' : 'points'} to criticism.`);
+            else out.push(label === 'Neutral' ? 'There are no clear opinion words or emojis here, so it reads as neutral.' : 'No clear opinion words or emojis were recognised.');
+            drivers.filter(d => d.negated).slice(0, 2).forEach(d => out.push(`${qt(d.term)} is negated by <q>${esc(d.negator)}</q>, so it counts the other way.`));
+            if (contrast) out.push(`${qt(contrast)} marks a change of direction, so what comes after it counts for more.`);
+            return out;
+        }
+        function plainModel(pairs, pred) {
+            const max = Math.max(...pairs.map(p => Math.abs(p[1])), 1e-9);
+            const s = pairs.filter(p => Math.abs(p[1]) >= max * .15);
+            const up = s.filter(p => p[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 3), dn = s.filter(p => p[1] < 0).sort((a, b) => a[1] - b[1]).slice(0, 3);
+            const what = { Positive: 'praise', Negative: 'criticism', Neutral: 'a neutral reading', Uncertain: 'its leading label' }[pred] || 'the result';
+            const out = [];
+            if (up.length) out.push(`${list(up.map(p => qt(p[0])))} ${up.length > 1 ? 'push' : 'pushes'} it towards ${what}.`);
+            if (dn.length) out.push(`${list(dn.map(p => qt(p[0])))} ${dn.length > 1 ? 'pull' : 'pulls'} the other way${up.length ? ', but not enough to change the result' : ''}.`);
+            if (!out.length) out.push('No single word stands out; the result comes from the overall wording.');
+            return out;
+        }
+        function highlight(text, spans) {
+            spans = spans.slice().sort((a, b) => a.s - b.s); let out = '', pos = 0;
+            for (const sp of spans) { if (sp.s < pos) continue; out += esc(text.slice(pos, sp.s)) + `<mark class="${sp.w >= 0 ? 'p' : 'n'}">${esc(text.slice(sp.s, sp.e))}</mark>`; pos = sp.e; }
+            return out + esc(text.slice(pos));
+        }
 
-        document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
-            document.querySelectorAll('#tabs button').forEach(x => x.classList.remove('active'));
-            b.classList.add('active'); mode = b.dataset.mode;
-            ['file', 'text', 'url'].forEach(m => $('in-' + m).classList.toggle('d-none', m !== mode));
-        });
+        /* ================= state ================= */
+        const $ = id => document.getElementById(id);
+        const COL = { Positive: '#2E9E6B', Negative: '#D14949', Neutral: '#7D8B99', Uncertain: '#D98A2B' };
+        const LABELS = ['Positive', 'Negative', 'Neutral', 'Uncertain'];
+        let engine = 'demo', mode = 'text', items = [], flt = 'All', query = '', sel = -1, c2mode = 'mix', ch1, ch2, csv = null, srcInfo = { kind: 'text' };
+        const SAMPLE = [
+            "Semma mass da thalaiva 🔥🔥 goosebumps vera level",
+            "Climax konjam slow but overall nalla padam",
+            "Bakwas movie yaar, paisa waste 😡",
+            "Ekdum zabardast acting, dil jeet liya ❤️",
+            "Adipoli padam, pakshe second half kurachu bore aanu",
+            "Great job guys 🙄",
+            "Song super but video quality mokka",
+            "Anyone in 2026 ❤️",
+            "💔💔💔",
+            "Time waste, worst editing",
+            "Kollam, nalla ishtamayi",
+            "Yeh gaana sunke goosebumps aa gaye 🔥",
+            "Nalla illa da, romba mokka",
+            "bro idhu enna padam 😂😭",
+            "Director sir ku vaazhthukal",
+            "Waiting for next part",
+            "Music director ku hats off 👏",
+            "Bhai kya scene hai 🔥",
+            "Padam romba pidichiruku",
+            "Worst climax ever, director ku thappu",
+            "Itna hype aur ye result? bekar 😒",
+            "Not bad actually",
+            "ente ponnu chetta, polichu 🔥",
+            "kadha kollam pakshe music mosam",
+            "Release date evide?",
+            "बहुत अच्छा गाना ❤️",
+            "சூப்பர் படம்",
+            "കൊള്ളാം, പക്ഷേ ക്ലൈമാക്സ് മോശം",
+            "xyzzy plugh frobnitz lol"
+        ];
 
-        $('go').onclick = async () => {
-            let req;
-            if (mode === 'file') {
-                const f = $('file').files[0]; if (!f) return alert('Choose a CSV file');
-                const fd = new FormData(); fd.append('file', f);
-                req = fetch('/csv', { method: 'POST', body: fd });
+        /* ================= engine ================= */
+        async function detect() {
+            try { const c = new AbortController(), t = setTimeout(() => c.abort(), 1500); const r = await fetch('/health', { signal: c.signal }); clearTimeout(t); const j = await r.json(); engine = j.status === 'ok' ? 'model' : 'demo'; } catch (e) { engine = 'demo'; }
+            const e = $('engine'); e.classList.toggle('on', engine === 'model');
+            e.innerHTML = '<i></i>' + (engine === 'model' ? 'Engine: LinguaLens model (local server)' : 'Engine: demo lexicon (offline)');
+        }
+        function mk(text, rs) {
+            const L = analyzeLocal(text);
+            if (!rs) return { text, label: L.label, scores: L.scores, conf: L.conf, source: 'lexicon', mix: L.mix, flags: L.flags, L };
+            const scores = { Positive: 0, Negative: 0, Neutral: 0, ...rs.scores }, conf = Math.max(...Object.values(scores));
+            const flags = [];
+            if (rs.label === 'Uncertain') flags.push(`Model confidence is only ${Math.round(conf * 100)}%, below the 75% needed for a firm label.`);
+            L.flags.filter(f => /emoji/i.test(f)).forEach(f => flags.push(f));
+            return { text, label: rs.label, scores, conf, source: rs.source || 'model', mix: L.mix, flags, L };
+        }
+        const isQuick = r => r.source !== 'model' && r.source !== 'lexicon';
+
+        /* ================= input handling ================= */
+        function setMode(m) {
+            mode = m;
+            document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+            ['url', 'text', 'file'].forEach(x => $('in-' + x).classList.toggle('hide', x !== m));
+            renderPreview();
+        }
+        document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => setMode(b.dataset.m));
+        let deb; $('text').oninput = () => { clearTimeout(deb); deb = setTimeout(renderPreview, 200); };
+        $('url').oninput = renderPreview;
+        $('file').onchange = async () => { const f = $('file').files[0]; csv = null; if (f) await loadCSV(f); renderPreview(); };
+        $('sample').onclick = () => { setMode('text'); $('text').value = SAMPLE.join('\n'); renderPreview(); analyze(); };
+        $('go').onclick = analyze;
+
+        function ytId(u) { const m = u.match(/(?:youtu\.be\/|v=|\/shorts\/|\/embed\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : (/^[A-Za-z0-9_-]{11}$/.test(u) ? u : null); }
+        function parseCSV(t, d) {
+            const rows = []; let row = [], f = '', q = false;
+            for (let i = 0; i < t.length; i++) {
+                const c = t[i];
+                if (q) { if (c == '"') { if (t[i + 1] == '"') { f += '"'; i++; } else q = false; } else f += c; }
+                else if (c == '"') q = true; else if (c == d) { row.push(f); f = ''; }
+                else if (c == '\n') { row.push(f); rows.push(row); row = []; f = ''; } else if (c != '\r') f += c;
+            }
+            if (f || row.length) { row.push(f); rows.push(row); }
+            return rows.filter(r => r.some(x => x.trim()));
+        }
+        async function loadCSV(f) {
+            const t = await f.text(), first = t.split('\n')[0] || '';
+            const cnt = { ',': 0, ';': 0, '\t': 0 }; for (const c of first) if (c in cnt) cnt[c]++;
+            const d = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0][0];
+            const rows = parseCSV(t, d), head = rows[0] || [], body = rows.slice(1);
+            const names = ['comment', 'comments', 'text', 'review', 'reviews', 'content', 'body', 'tweet'];
+            let col = head.findIndex(h => names.includes(h.toLowerCase().trim()));
+            if (col < 0) { let best = 0, bl = -1; head.forEach((_, i) => { const l = body.slice(0, 50).reduce((a, r) => a + (r[i] || '').length, 0); if (l > bl) { bl = l; best = i; } }); col = best; }
+            csv = { file: f, name: f.name, size: f.size, d, head, body, col };
+        }
+        function engineBadges() {
+            if (!items.length) return '';
+            const c = {}; items.forEach(i => c[i.mix] = (c[i.mix] || 0) + 1);
+            return '<div class="badges">' + Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `<span class="badge">${k} · ${v}</span>`).join('') + '</div>';
+        }
+        const PH = (t) => `<div class="ph"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#9AA0A6" stroke-width="1.2"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M10 9l5 3-5 3z"/></svg><div>${t}</div></div>`;
+        function renderPreview() {
+            const h = $('pvh'), b = $('pvb');
+            if (mode === 'url') {
+                const id = ytId($('url').value.trim());
+                if (!id) { h.innerHTML = '<span>YouTube preview</span>'; b.innerHTML = PH('Paste a YouTube link to see the video here.'); return; }
+                const fromVid = srcInfo.kind === 'url' && srcInfo.id === id;
+                h.innerHTML = `<span>Video ID <b>${id}</b></span><span>Source <b>YouTube</b></span><span>Comments analysed <b>${fromVid ? items.length : '—'}</b></span>`;
+                b.innerHTML = `<div class="frame" style="background-image:url(https://i.ytimg.com/vi/${id}/hqdefault.jpg)"><iframe src="https://www.youtube.com/embed/${id}" allowfullscreen loading="lazy"></iframe></div>
+      <div class="mute" style="font-size:12px;margin-top:8px">If the player stays blank, you may be offline. <a style="color:var(--ink)" href="https://youtu.be/${id}" target="_blank" rel="noopener">Open on YouTube</a></div>${fromVid ? engineBadges() : ''}`;
             } else if (mode === 'text') {
-                if (!$('text').value.trim()) return alert('Paste some text');
-                req = fetch('/text', {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ text: $('text').value })
+                const lines = $('text').value.split('\n').filter(l => l.trim());
+                if (!lines.length) { h.innerHTML = '<span>Pasted text</span>'; b.innerHTML = PH('Paste comments, one per line, or load the sample dataset.'); return; }
+                const words = lines.join(' ').split(/\s+/).length;
+                h.innerHTML = `<span>Pasted text</span><span>Lines <b>${lines.length}</b></span><span>Words <b>${words}</b></span>`;
+                b.innerHTML = `<div class="lines">${lines.slice(0, 150).map((l, i) => `<div><span>${i + 1}</span><span>${esc(l)}</span></div>`).join('')}${lines.length > 150 ? `<div><span></span><span class="mute">… ${lines.length - 150} more</span></div>` : ''}</div>`;
+            } else {
+                if (!csv) { h.innerHTML = '<span>CSV file</span>'; b.innerHTML = PH('Choose a CSV file. A preview and the detected text column appear here.'); return; }
+                h.innerHTML = `<span>File <b>${esc(csv.name)}</b></span><span>Rows <b>${csv.body.length}</b></span><span>Columns <b>${csv.head.length}</b></span><span>Delimiter <b>${csv.d === '\t' ? 'tab' : csv.d}</b></span><span>${(csv.size / 1024).toFixed(1)} KB</span>
+      <span>Text column <select id="colSel">${csv.head.map((x, i) => `<option value="${i}" ${i === csv.col ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></span>`;
+                b.innerHTML = `<div style="overflow:auto"><table class="mini"><tr>${csv.head.map((x, i) => `<th class="${i === csv.col ? 'col' : ''}">${esc(x)}</th>`).join('')}</tr>
+      ${csv.body.slice(0, 8).map(r => `<tr>${csv.head.map((_, i) => `<td class="${i === csv.col ? 'col' : ''}">${esc(r[i] || '')}</td>`).join('')}</tr>`).join('')}</table></div>
+      ${csv.body.length > 8 ? `<div class="mute" style="font-size:12px;margin-top:8px">First 8 of ${csv.body.length} rows</div>` : ''}`;
+                $('colSel').onchange = e => { csv.col = +e.target.value; renderPreview(); };
+            }
+        }
+
+        /* ================= analyze ================= */
+        function say(t, err) { const s = $('status'); s.textContent = t; s.classList.toggle('err', !!err); }
+        async function post(url, body, isForm) {
+            const r = await fetch(url, { method: 'POST', headers: isForm ? undefined : { 'Content-Type': 'application/json' }, body: isForm ? body : JSON.stringify(body) });
+            const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Request failed'); return j;
+        }
+        async function analyze() {
+            $('go').disabled = true; say('Analysing…');
+            try {
+                let res = null, texts = [], info = { kind: mode };
+                if (mode === 'text') {
+                    texts = $('text').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 500);
+                    if (!texts.length) throw new Error('Paste at least one comment.');
+                    if (engine === 'model') { try { res = (await post('/text', { text: texts.join('\n') })).results; } catch (e) { say('Server error, using demo lexicon instead.', true); } }
+                } else if (mode === 'file') {
+                    if (!csv) throw new Error('Choose a CSV file first.');
+                    texts = csv.body.map(r => (r[csv.col] || '').trim()).filter(Boolean).slice(0, 500);
+                    if (!texts.length) throw new Error('No text found in the selected column.');
+                    if (engine === 'model') { try { const fd = new FormData(); fd.append('file', csv.file); fd.append('column', csv.head[csv.col]); res = (await post('/csv', fd, true)).results; } catch (e) { say('Server error, using demo lexicon instead.', true); } }
+                } else {
+                    const u = $('url').value.trim(), id = ytId(u);
+                    if (!id) throw new Error('Enter a valid YouTube link.');
+                    if (engine !== 'model') throw new Error('Fetching YouTube comments needs the LinguaLens server with a YouTube API key. Start python app.py and open http://127.0.0.1:5000, or use Paste / CSV.');
+                    const j = await post('/youtube', { url: u, max_comments: 200 }); res = j.results; info.id = j.video_id || id;
+                }
+                items = res ? res.map(r => mk(r.text, r)) : texts.map(t => mk(t, null));
+                srcInfo = info; flt = 'All'; query = ''; $('q').value = ''; sel = -1;
+                renderAll();
+                if (!$('status').classList.contains('err')) say(`Done: ${items.length} comments analysed.`);
+            } catch (e) { say(e.message, true); }
+            $('go').disabled = false;
+        }
+
+        /* ================= render ================= */
+        function counts() { const c = { Positive: 0, Negative: 0, Neutral: 0, Uncertain: 0 }; items.forEach(i => c[i.label] = (c[i.label] || 0) + 1); return c; }
+        function renderAll() { renderPreview(); renderStrip(); renderCharts(); renderPills(); renderList(); renderDet(); }
+        function renderStrip() {
+            const c = counts(), n = items.length || 1;
+            const cell = (k, v, col) => `<div class="m" style="--c:${col}"><div class="k">${k}</div><div class="v">${v}</div><div class="p">${k === 'Total' ? 'comments' : (100 * v / n).toFixed(0) + '%'}</div></div>`;
+            $('strip').innerHTML = cell('Total', items.length, '#4b525c') + cell('Positive', c.Positive, COL.Positive) + cell('Negative', c.Negative, COL.Negative) + cell('Neutral', c.Neutral, COL.Neutral) + cell('Uncertain', c.Uncertain, COL.Uncertain).replace('>Uncertain<', '>Uncertain / flagged<');
+        }
+        function renderCharts() {
+            Chart.defaults.color = '#9AA0A6'; Chart.defaults.font.family = 'Inter,system-ui,sans-serif'; Chart.defaults.borderColor = '#1E232B';
+            const tip = { backgroundColor: '#0F1115', borderColor: '#2a303a', borderWidth: 1, titleColor: '#E8EAED', bodyColor: '#E8EAED', padding: 10, cornerRadius: 0 };
+            const c = counts();
+            if (ch1) ch1.destroy();
+            ch1 = new Chart($('c1'), {
+                type: 'doughnut', data: { labels: LABELS, datasets: [{ data: LABELS.map(l => c[l]), backgroundColor: LABELS.map(l => COL[l]), borderColor: '#16191F', borderWidth: 3 }] },
+                options: { maintainAspectRatio: false, cutout: '66%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, boxHeight: 10, color: '#9AA0A6' } }, tooltip: tip } }
+            });
+            if (ch2) ch2.destroy();
+            $('c2t').textContent = c2mode === 'mix' ? 'Sentiment by language mix' : 'Confidence spread';
+            if (c2mode === 'mix') {
+                const mixes = [...new Set(items.map(i => i.mix))].sort();
+                ch2 = new Chart($('c2'), {
+                    type: 'bar', data: { labels: mixes, datasets: LABELS.map(l => ({ label: l, backgroundColor: COL[l], data: mixes.map(m => items.filter(i => i.mix === m && i.label === l).length) })) },
+                    options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, boxHeight: 10 } }, tooltip: tip }, scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, ticks: { precision: 0 } } } }
                 });
             } else {
-                if (!$('url').value.trim()) return alert('Enter a YouTube link');
-                req = fetch('/youtube', {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ url: $('url').value.trim(), max_comments: 200 })
+                const bins = ['<50%', '50–60', '60–70', '70–80', '80–90', '90–100'], d = [0, 0, 0, 0, 0, 0];
+                items.forEach(i => { const p = i.conf * 100; d[p < 50 ? 0 : Math.min(5, Math.floor(p / 10) - 4)]++; });
+                ch2 = new Chart($('c2'), {
+                    type: 'bar', data: { labels: bins, datasets: [{ label: 'Comments', data: d, backgroundColor: '#7D8B99' }] },
+                    options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: tip }, scales: { x: { grid: { display: false }, title: { display: true, text: 'Top-class confidence' } }, y: { ticks: { precision: 0 } } } }
                 });
             }
-            $('status').textContent = 'Analyzing... this can take a minute'; $('go').disabled = true;
-            try {
-                const r = await req, j = await r.json();
-                if (!r.ok) throw new Error(j.error || 'Request failed');
-                render(j);
-                $('status').textContent = `Done: ${j.total} comments`;
-            } catch (e) { $('status').textContent = ''; alert(e.message); }
-            $('go').disabled = false;
-        };
-
-        function render(j) {
-            data = j.results; filter = 'All';
-            $('results').classList.remove('d-none');
-            const labels = Object.keys(j.summary);
-            $('summary').innerHTML = labels.map(l =>
-                `<span class="badge badge-${l} me-2 fs-6">${l}: ${j.summary[l]} (${(100 * j.summary[l] / j.total).toFixed(0)}%)</span>`).join('');
-            $('meta').textContent = j.column_used ? `Column used: ${j.column_used}` : (j.video_id ? `Video: ${j.video_id}` : '');
-            if (chart) chart.destroy();
-            chart = new Chart($('chart'), {
-                type: 'doughnut',
-                data: { labels, datasets: [{ data: labels.map(l => j.summary[l]), backgroundColor: labels.map(l => COLORS[l]) }] }
-            });
-            $('filters').innerHTML = ['All', ...labels].map(l =>
-                `<button class="btn btn-sm btn-outline-secondary me-1 ${l === 'All' ? 'active' : ''}" onclick="setFilter('${l}', this)">${l}</button>`).join('');
-            drawRows();
         }
+        document.querySelectorAll('#tg button').forEach(b => b.onclick = () => { c2mode = b.dataset.v; document.querySelectorAll('#tg button').forEach(x => x.classList.toggle('on', x === b)); renderCharts(); });
 
-        function setFilter(l, btn) {
-            filter = l;
-            document.querySelectorAll('#filters button').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active'); drawRows();
+        function renderPills() {
+            const c = counts();
+            $('pills').innerHTML = [['All', items.length], ...LABELS.map(l => [l, c[l]])].map(([l, n]) => `<button class="${flt === l ? 'on' : ''}" data-l="${l}">${l === 'Uncertain' ? 'Uncertain / flagged' : l}<span>${n}</span></button>`).join('');
+            $('pills').querySelectorAll('button').forEach(b => b.onclick = () => { flt = b.dataset.l; renderPills(); renderList(); });
         }
-
-        function drawRows() {
-            $('rows').innerHTML = data.map((r, i) => ({ r, i })).filter(x => filter === 'All' || x.r.label === filter).map(({ r, i }) => `
-    <tr><td>${i + 1}</td><td class="text">${esc(r.text)}</td>
-    <td><span class="badge badge-${r.label}">${r.label}</span>${r.source && r.source !== 'model' ? ` <small class="text-muted">(${esc(r.source)})</small>` : ''}</td>
-    <td>${conf(r).toFixed(2)}</td>
-    <td><button class="btn btn-sm btn-outline-primary" onclick="explain(${i}, this)">Explain</button></td></tr>
-    <tr id="ex-${i}" class="d-none"><td></td><td colspan="4" class="bg-light"></td></tr>`).join('');
+        $('q').oninput = e => { query = e.target.value.toLowerCase(); renderList(); };
+        function visible() { return items.map((r, i) => ({ r, i })).filter(x => (flt === 'All' || x.r.label === flt) && (!query || x.r.text.toLowerCase().includes(query))); }
+        function renderList() {
+            const v = visible();
+            if (!v.length) { $('list').innerHTML = '<div class="empty">No comments match.</div>'; return; }
+            $('list').innerHTML = v.map(({ r, i }) => `<div class="row ${i === sel ? 'sel' : ''}" data-i="${i}">
+    <span class="n">${i + 1}</span>
+    <span class="t">${esc(r.text)}${r.label === 'Uncertain' && r.flags[0] ? `<span class="fmark">⚑ ${esc(r.flags[0])}</span>` : ''}</span>
+    <span><span class="tag ${r.label === 'Uncertain' ? 'fl' : ''}" style="--c:${COL[r.label]}">${r.label.toUpperCase()}</span>${isQuick(r) ? '<span class="qm" title="Settled by a built-in shortcut (for example an emoji-only comment), not by reading the words.">quick match</span>' : ''}</span>
+    <span class="c">${Math.round(r.conf * 100)}%</span></div>`).join('');
+            $('list').querySelectorAll('.row').forEach(el => el.onclick = () => { sel = +el.dataset.i; renderList(); renderDet(); });
         }
-
-        async function explain(i, btn) {
-            const row = $('ex-' + i), cell = row.children[1];
-            if (!row.classList.contains('d-none')) { row.classList.add('d-none'); return; }
-            btn.disabled = true; btn.textContent = '...';
-            try {
-                const r = await fetch('/explain', {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ text: data[i].text })
-                });
-                cell.innerHTML = renderExplain(await r.json());
-            } catch (e) { cell.textContent = 'Explanation failed: ' + e.message; }
-            row.classList.remove('d-none'); btn.disabled = false; btn.textContent = 'Explain';
+        async function renderDet() {
+            const box = $('det');
+            if (sel < 0 || !items[sel]) { box.innerHTML = '<div class="empty">Select a comment to see what drove its label.</div>'; return; }
+            const r = items[sel], mySel = sel;
+            const L = r.L; let spans = [], why, drivers = [];
+            if (engine === 'model' && r.source === 'model') {
+                if (!r.ex) {
+                    box.innerHTML = '<div class="empty">Working out the drivers…</div>';
+                    try { r.ex = await post('/explain', { text: r.text }); } catch (e) { r.ex = { err: 1 }; }
+                    if (sel !== mySel) return;
+                }
+                const pairs = r.ex.err ? null : getPairs(r.ex);
+                if (pairs && pairs.length) {
+                    const pred = r.ex.label || r.label, max = Math.max(...pairs.map(p => Math.abs(p[1])), 1e-9), low = r.text.toLowerCase();
+                    const sgn = pred === 'Negative' ? -1 : 1;
+                    pairs.filter(p => Math.abs(p[1]) >= max * .15).forEach(([w, v]) => {
+                        const k = String(w).trim().toLowerCase(); if (!k) return; const s = low.indexOf(k);
+                        if (s >= 0) spans.push({ s, e: s + k.length, w: v * sgn });
+                        drivers.push({ term: String(w).trim(), w: v * sgn * 2 / max });
+                    });
+                    why = plainModel(pairs, pred);
+                    if (r.ex.label && r.ex.label !== r.label && r.label !== 'Uncertain') why.unshift(`This part of the comment alone leans ${esc(r.ex.label)}; the full comment scored ${esc(r.label)}.`);
+                    const prep = (r.ex.prepared || '').replace(/\s+/g, ' ').trim();
+                    if (prep && prep.toLowerCase() !== r.text.replace(/\s+/g, ' ').trim().toLowerCase()) why.push(`<span class="mute">The model read it as: <q>${esc(prep)}</q></span>`);
+                    if (r.ex.partial) why.unshift('Long comment: each passage is scored separately. The drivers below come from the passage that best supports the overall label.');
+                }
+            }
+            if (!why) {
+                spans = L.hits.map(h => ({ s: h.s, e: h.e, w: h.w })); drivers = L.drivers;
+                why = plain(L.drivers, L.contrast, r.label);
+            }
+            const pc = k => Math.round(r.scores[k] * 100);
+            box.innerHTML = `<h3>Comment ${sel + 1} · ${esc(r.mix)}</h3>
+    <span class="tag ${r.label === 'Uncertain' ? 'fl' : ''}" style="--c:${COL[r.label]}">${r.label.toUpperCase()}</span>
+    <div class="tx">${highlight(r.text, spans)}</div>
+    <div class="dist"><i style="width:${pc('Positive')}%;background:${COL.Positive}"></i><i style="width:${pc('Negative')}%;background:${COL.Negative}"></i><i style="width:${pc('Neutral')}%;background:${COL.Neutral}"></i></div>
+    <div class="dl"><span>Positive ${pc('Positive')}%</span><span>Negative ${pc('Negative')}%</span><span>Neutral ${pc('Neutral')}%</span></div>
+    ${r.flags.length ? `<div class="flag"><b>Flagged: not forced into a label</b><ul>${r.flags.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>` : ''}
+    <div class="why"><h4>Why this label</h4>${why.map(p => `<p>${p}</p>`).join('')}
+    ${drivers.length ? `<div class="drv">${drivers.slice(0, 8).map(d => `<span class="${d.w >= 0 ? 'p' : 'n'}">${esc(d.term)}<small>${d.w > 0 ? '+' : ''}${d.w.toFixed(1)}</small></span>`).join('')}</div>` : ''}</div>`;
         }
-
-        // Handles common SHAP output shapes; unknown shapes fall back to raw JSON.
-        function renderExplain(e) {
-            let toks = e.tokens || e.words || e.explanation || e.contributions || e.top_words;
-            let pairs = null;
+        function getPairs(e) {
+            const toks = e.tokens || e.words || e.explanation || e.contributions || e.top_words; let pairs = null;
             if (Array.isArray(toks)) {
                 if (toks.length && Array.isArray(toks[0])) pairs = toks.map(t => [t[0], Number(t[1])]);
                 else if (toks.length && typeof toks[0] === 'object') {
-                    const k = ['score', 'weight', 'value', 'shap', 'contribution'].find(k => k in toks[0]);
-                    const n = ['token', 'word', 'text'].find(k => k in toks[0]);
+                    const k = ['score', 'weight', 'value', 'shap', 'contribution'].find(k => k in toks[0]), n = ['token', 'word', 'text'].find(k => k in toks[0]);
                     if (k && n) pairs = toks.map(t => [t[n], Number(t[k])]);
                 }
-            } else if (toks && typeof toks === 'object') {
-                pairs = Object.entries(toks).map(([w, v]) => [w, Number(v)]);
-            }
-            if (!pairs || !pairs.length) return `<pre class="mb-0 small">${esc(JSON.stringify(e, null, 2))}</pre>`;
-            const max = Math.max(...pairs.map(p => Math.abs(p[1])), 1e-9);
-            const head = e.label ? `<div class="mb-2">Prediction: <b>${esc(e.label)}</b></div>` : '';
-            return head + pairs.map(([w, v]) => {
-                const a = (Math.abs(v) / max * 0.75).toFixed(2), c = v >= 0 ? '25,135,84' : '220,53,69';
-                return `<span class="tok" style="background:rgba(${c},${a})" title="${v.toFixed(3)}">${esc(w)}</span>`;
-            }).join('') + '<div class="small text-muted mt-2">Green pushes toward the predicted class, red pushes against.</div>';
+            } else if (toks && typeof toks === 'object') pairs = Object.entries(toks).map(([w, v]) => [w, Number(v)]);
+            return pairs;
         }
 
-        $('dl').onclick = () => {
-            const q = s => `"${String(s).replace(/"/g, '""')}"`;
-            const csv = 'text,label,confidence\n' + data.map(r => [q(r.text), r.label, conf(r).toFixed(3)].join(',')).join('\n');
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-            a.download = 'lingualens_results.csv'; a.click();
-        };
+        /* ================= report ================= */
+        $('repBtn').onclick = e => { e.stopPropagation(); $('repPop').classList.toggle('hide'); };
+        document.addEventListener('click', () => $('repPop').classList.add('hide'));
+        function save(name, type, data) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = name; a.click(); }
+        $('repPop').querySelectorAll('button').forEach(b => b.onclick = () => {
+            if (!items.length) { say('Analyse something first.', true); return; }
+            const f = b.dataset.f, stamp = new Date().toISOString().slice(0, 10), c = counts();
+            const rows = items.map((r, i) => ({ n: i + 1, text: r.text, label: r.label, confidence: +r.conf.toFixed(3), positive: +r.scores.Positive.toFixed(3), negative: +r.scores.Negative.toFixed(3), neutral: +r.scores.Neutral.toFixed(3), language_mix: r.mix, flag_reasons: r.flags.join(' | '), top_drivers: r.L.drivers.slice(0, 5).map(d => d.term + ' (' + d.w.toFixed(1) + ')').join('; ') }));
+            if (f === 'csv') {
+                const q = s => `"${String(s).replace(/"/g, '""')}"`, keys = Object.keys(rows[0]);
+                save(`lingualens_report_${stamp}.csv`, 'text/csv;charset=utf-8', '\uFEFF' + keys.join(',') + '\n' + rows.map(r => keys.map(k => typeof r[k] === 'string' ? q(r[k]) : r[k]).join(',')).join('\n'));
+            } else if (f === 'json') {
+                save(`lingualens_report_${stamp}.json`, 'application/json', JSON.stringify({ generated: new Date().toISOString(), engine, source: srcInfo, total: items.length, summary: c, comments: rows }, null, 2));
+            } else window.print();
+        });
+
+        /* ================= boot ================= */
+        (async () => {
+            await detect();
+            $('text').value = SAMPLE.join('\n');
+            renderPreview();
+            await analyze();
+        })();
     </script>
 </body>
 

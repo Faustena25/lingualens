@@ -1,11 +1,9 @@
-lingualens_final/
-lingualens_v2/
-models/
-*.safetensors
-*.bin
+﻿lingualens-env/
 __pycache__/
 *.pyc
-data/*.csv
-data/dravidiancodemix/
+models/
+data/
 .env
-*.docx
+*.ckpt
+
+lingualens_final/

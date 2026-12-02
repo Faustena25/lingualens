@@ -1,5 +1,7 @@
 import os
 import re
+import time
+import hashlib
 from collections import Counter
 
 import pandas as pd
@@ -9,11 +11,16 @@ from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 
 from lingualens_core import explain_text
-from emoji_utils import predict_with_emoji, prepare_text
+from emoji_utils import predict_with_emoji, prepare_text, normalize, best_chunk, LONG_WORDS
+
+from explain_utils import explain_prediction, preprocess
 
 API_KEY = os.environ.get("YT_API_KEY")
 THRESHOLD = 0.75  # below this top-class confidence -> "Uncertain"
 MAX_ROWS = 500
+EXPLAIN_MAX_WORDS = 40
+
+_explain_cache = {}
 
 app = Flask(__name__)
 CORS(app)
@@ -89,8 +96,30 @@ def explain():
     text = get_text()
     if not text:
         return jsonify({"error": "Send JSON like {\"text\": \"...\"}"}), 400
-    return jsonify(explain_text(prepare_text(text)))
 
+    text = " ".join(text.split())
+    key = hashlib.md5(text.encode("utf-8")).hexdigest()
+    if key in _explain_cache:
+        return jsonify({**_explain_cache[key], "cached": True})
+
+    # long comments: explain the passage that best supports the overall label
+    partial = len(text.split()) > LONG_WORDS
+    used = best_chunk(text) if partial else text
+
+    t0 = time.time()
+    # explain the exact text the classifier saw (slang glossed, emoji as words)
+    clean = prepare_text(normalize(used))
+    out = explain_text(clean, original=used)
+    out["prepared"] = clean
+    out["partial"] = partial
+    if partial:
+        out["passage"] = used
+    print("OUT:", out)
+    out["seconds"] = round(time.time() - t0, 1)
+    _explain_cache[key] = out
+    return jsonify(out)
+
+   
 
 @app.post("/text")
 def text_batch():

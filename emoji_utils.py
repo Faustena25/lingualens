@@ -111,6 +111,62 @@ def _lexicon(words, chars):
     return pos, neg, bool(set(words) & NEGATIONS)
 
 
+LONG_WORDS = 40  # model sees ~128 tokens; longer comments are scored passage by passage
+
+
+def _chunks(text: str, max_words: int = LONG_WORDS) -> list:
+    """Split into sentence-aligned passages of at most ~max_words words."""
+    sents = re.split(r"(?<=[.!?…])\s+|\n+", text.strip())
+    chunks, cur = [], []
+    for s in sents:
+        w = s.split()
+        while len(w) > max_words:  # one huge sentence: hard split
+            if cur:
+                chunks.append(" ".join(cur))
+                cur = []
+            chunks.append(" ".join(w[:max_words]))
+            w = w[max_words:]
+        if not w:
+            continue
+        if cur and len(cur) + len(w) > max_words:
+            chunks.append(" ".join(cur))
+            cur = []
+        cur += w
+    if cur:
+        chunks.append(" ".join(cur))
+    return chunks
+
+
+def _predict_long(clean: str):
+    """Score each passage, then average the probabilities weighted by length."""
+    parts = _chunks(clean)
+    if len(parts) <= 1:
+        return None
+    res = predict_sentiment(parts)
+    weights = [len(p.split()) for p in parts]
+    total = sum(weights)
+    scores = {}
+    for r, w in zip(res, weights):
+        for k, v in r["scores"].items():
+            scores[k] = scores.get(k, 0.0) + v * w / total
+    scores = {k: round(v, 3) for k, v in scores.items()}
+    return {"label": max(scores, key=scores.get), "scores": scores}
+
+
+def best_chunk(text: str) -> str:
+    """For long comments: the passage that best supports the overall label (used by /explain)."""
+    parts = _chunks(text)
+    if len(parts) <= 1:
+        return text
+    final = predict_with_emoji(text)["label"]
+    best, best_p = parts[0], -1.0
+    for p in parts:
+        sc = predict_with_emoji(p)["scores"]
+        if final in sc and sc[final] > best_p:
+            best, best_p = p, sc[final]
+    return best
+
+
 def predict_with_emoji(text: str) -> dict:
     clean = prepare_text(normalize(text))
     words = re.findall(r"\w+", clean.lower())
@@ -128,9 +184,12 @@ def predict_with_emoji(text: str) -> dict:
     if chars and all(c in POSITIVE_EMOJI for c in chars):
         return _rule("Positive", clean)
 
-    r = predict_sentiment(clean or text)
-    if isinstance(r, list):
-        r = r[0]
+    is_long = len(words) > LONG_WORDS
+    r = _predict_long(clean) if is_long else None
+    if r is None:
+        r = predict_sentiment(clean or text)
+        if isinstance(r, list):
+            r = r[0]
     out = {"label": r["label"], "scores": r["scores"],
            "source": "model", "prepared": clean}
 
@@ -142,7 +201,7 @@ def predict_with_emoji(text: str) -> dict:
 
     # lexicon safety net: only for clear one-sided comments with no negation
     pos, neg, negated = _lexicon(words, chars)
-    if not negated and (pos == 0) != (neg == 0):
+    if not is_long and not negated and (pos == 0) != (neg == 0):
         lex = "Positive" if pos else "Negative"
         hits = pos or neg
         conf = max(r["scores"].values())
