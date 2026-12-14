@@ -7,3 +7,5 @@ data/
 *.ckpt
 
 lingualens_final/
+
+*.db

@@ -14,6 +14,7 @@ from lingualens_core import explain_text
 from emoji_utils import predict_with_emoji, prepare_text, normalize, best_chunk, LONG_WORDS
 
 from explain_utils import explain_prediction, preprocess
+from history import bp as history_bp, init_history, save_history
 
 API_KEY = os.environ.get("YT_API_KEY")
 THRESHOLD = 0.75  # below this top-class confidence -> "Uncertain"
@@ -24,6 +25,8 @@ _explain_cache = {}
 
 app = Flask(__name__)
 CORS(app)
+app.register_blueprint(history_bp)
+init_history()
 
 
 def classify(text):
@@ -88,6 +91,7 @@ def predict():
     if not text:
         return jsonify({"error": "Send JSON like {\"text\": \"...\"}"}), 400
     r = classify(text)
+    save_history("comment", text[:200], [r])
     return jsonify({"label": r["label"], "scores": r["scores"], "source": r["source"]})
 
 
@@ -119,7 +123,6 @@ def explain():
     _explain_cache[key] = out
     return jsonify(out)
 
-   
 
 @app.post("/text")
 def text_batch():
@@ -129,6 +132,7 @@ def text_batch():
     if not texts:
         return jsonify({"error": "No text found. Put one comment per line."}), 400
     results, summary = summarize(texts)
+    save_history("text", texts[0][:60], results)
     return jsonify({"total": len(results), "summary": summary, "results": results})
 
 
@@ -137,7 +141,8 @@ def youtube():
     if not API_KEY:
         return jsonify({"error": "Server missing YT_API_KEY environment variable."}), 500
     data = request.get_json(silent=True) or {}
-    vid = extract_video_id(str(data.get("url", "")))
+    url = str(data.get("url", ""))
+    vid = extract_video_id(url)
     if not vid:
         return jsonify({"error": "Could not find a video ID in that link."}), 400
     try:
@@ -163,6 +168,7 @@ def youtube():
         return jsonify({"error": "No comments found."}), 400
 
     results, summary = summarize(comments)
+    save_history("youtube", url, results)
     return jsonify({"video_id": vid, "total": len(results),
                     "summary": summary, "results": results})
 
@@ -197,6 +203,7 @@ def csv_upload():
         return jsonify({"error": "No text rows found"}), 400
 
     results, summary = summarize(texts)
+    save_history("csv", f.filename or "upload.csv", results)
     return jsonify({"column_used": col, "total": len(results),
                     "summary": summary, "results": results})
 

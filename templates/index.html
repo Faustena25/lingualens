@@ -5,6 +5,9 @@
     <meta charset="utf-8">
     <title>LinguaLens</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script>
+        try { var t = localStorage.getItem('ll-theme'); if (t === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) { }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -23,8 +26,25 @@
             --neg: #D14949;
             --neu: #7D8B99;
             --unc: #D98A2B;
+            --prih: #fff;
+            --hov: rgba(255, 255, 255, .02);
+            --selbg: rgba(255, 255, 255, .04);
             --sans: "Inter", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Sans Telugu", system-ui, "Segoe UI", sans-serif;
             --mono: "JetBrains Mono", Consolas, monospace;
+            color-scheme: dark;
+        }
+
+        :root[data-theme="light"] {
+            --bg: #F4F5F7;
+            --surface: #FFFFFF;
+            --line: #E4E7EC;
+            --line2: #CDD2DA;
+            --ink: #14171C;
+            --mute: #5C6470;
+            --prih: #000;
+            --hov: rgba(0, 0, 0, .03);
+            --selbg: rgba(0, 0, 0, .06);
+            color-scheme: light;
         }
 
         * {
@@ -69,6 +89,13 @@
             padding-top: 22px;
             padding-bottom: 16px;
             gap: 20px;
+            flex-wrap: wrap
+        }
+
+        .mastr {
+            display: flex;
+            align-items: center;
+            gap: 8px;
             flex-wrap: wrap
         }
 
@@ -259,7 +286,7 @@
         }
 
         .btn.pri:hover {
-            background: #fff
+            background: var(--prih)
         }
 
         .btn:disabled {
@@ -555,11 +582,11 @@
         }
 
         .row:hover {
-            background: rgba(255, 255, 255, .02)
+            background: var(--hov)
         }
 
         .row.sel {
-            background: rgba(255, 255, 255, .04);
+            background: var(--selbg);
             border-left-color: var(--ink)
         }
 
@@ -773,6 +800,72 @@
             background: var(--line)
         }
 
+        /* history modal */
+        .mbg {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .6);
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px
+        }
+
+        .mdl {
+            background: var(--surface);
+            border: 1px solid var(--line2);
+            width: 100%;
+            max-width: 1040px;
+            max-height: 86vh;
+            display: flex;
+            flex-direction: column
+        }
+
+        .mdh {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--line)
+        }
+
+        .mdh h3 {
+            margin: 0;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap
+        }
+
+        .mdb {
+            overflow: auto;
+            padding: 0
+        }
+
+        .mdb table.mini th,
+        .mdb table.mini td {
+            padding: 9px 12px;
+            white-space: normal;
+            max-width: 360px;
+            word-break: break-word
+        }
+
+        .mdb .sum {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--line);
+            font-size: 12px;
+            color: var(--mute)
+        }
+
+        .mdb .sum .badges {
+            margin-top: 6px
+        }
+
         footer {
             margin: 40px 0 30px;
             color: var(--mute);
@@ -825,7 +918,9 @@
             .tools,
             .menu,
             .det .btn,
-            #status {
+            #status,
+            .mastr .btn,
+            .mbg {
                 display: none !important
             }
 
@@ -847,7 +942,22 @@
         <div class="wrap">
             <div><span class="mark">Lingua<em>Lens</em></span><span class="sub">Sentiment desk for code-mixed Indian
                     comments</span></div>
-            <span class="chip" id="engine"><i></i>checking engine…</span>
+            <div class="mastr">
+                <button class="btn sm" id="histBtn">History</button>
+                <button class="btn sm" id="themeBtn">☀ Light mode</button>
+                <span class="chip" id="engine"><i></i>checking engine…</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="mbg hide" id="hmodal">
+        <div class="mdl">
+            <div class="mdh">
+                <button class="btn sm hide" id="hback">← Back</button>
+                <h3 id="htitle">History</h3>
+                <button class="btn sm" id="hclose">Close</button>
+            </div>
+            <div class="mdb" id="hbody"></div>
         </div>
     </div>
 
@@ -1119,6 +1229,18 @@ da:ta enna:ta idhu:ta ithu:ta ku:ta irukku:ta iruku:ta ippo:ta athu:ta oru:ta na
             "xyzzy plugh frobnitz lol"
         ];
 
+        /* ================= theme ================= */
+        const root = document.documentElement;
+        const cv = n => getComputedStyle(root).getPropertyValue(n).trim();
+        function applyTheme(t) {
+            if (t === 'light') root.dataset.theme = 'light'; else delete root.dataset.theme;
+            try { localStorage.setItem('ll-theme', t); } catch (e) { }
+            $('themeBtn').textContent = t === 'light' ? '☾ Dark mode' : '☀ Light mode';
+            if (ch1 || ch2) renderCharts();
+        }
+        $('themeBtn').onclick = () => applyTheme(root.dataset.theme === 'light' ? 'dark' : 'light');
+        $('themeBtn').textContent = root.dataset.theme === 'light' ? '☾ Dark mode' : '☀ Light mode';
+
         /* ================= engine ================= */
         async function detect() {
             try { const c = new AbortController(), t = setTimeout(() => c.abort(), 1500); const r = await fetch('/health', { signal: c.signal }); clearTimeout(t); const j = await r.json(); engine = j.status === 'ok' ? 'model' : 'demo'; } catch (e) { engine = 'demo'; }
@@ -1246,13 +1368,14 @@ da:ta enna:ta idhu:ta ithu:ta ku:ta irukku:ta iruku:ta ippo:ta athu:ta oru:ta na
             $('strip').innerHTML = cell('Total', items.length, '#4b525c') + cell('Positive', c.Positive, COL.Positive) + cell('Negative', c.Negative, COL.Negative) + cell('Neutral', c.Neutral, COL.Neutral) + cell('Uncertain', c.Uncertain, COL.Uncertain).replace('>Uncertain<', '>Uncertain / flagged<');
         }
         function renderCharts() {
-            Chart.defaults.color = '#9AA0A6'; Chart.defaults.font.family = 'Inter,system-ui,sans-serif'; Chart.defaults.borderColor = '#1E232B';
-            const tip = { backgroundColor: '#0F1115', borderColor: '#2a303a', borderWidth: 1, titleColor: '#E8EAED', bodyColor: '#E8EAED', padding: 10, cornerRadius: 0 };
+            const mute = cv('--mute'), line = cv('--line'), surf = cv('--surface'), bg = cv('--bg'), ink = cv('--ink'), l2 = cv('--line2');
+            Chart.defaults.color = mute; Chart.defaults.font.family = 'Inter,system-ui,sans-serif'; Chart.defaults.borderColor = line;
+            const tip = { backgroundColor: bg, borderColor: l2, borderWidth: 1, titleColor: ink, bodyColor: ink, padding: 10, cornerRadius: 0 };
             const c = counts();
             if (ch1) ch1.destroy();
             ch1 = new Chart($('c1'), {
-                type: 'doughnut', data: { labels: LABELS, datasets: [{ data: LABELS.map(l => c[l]), backgroundColor: LABELS.map(l => COL[l]), borderColor: '#16191F', borderWidth: 3 }] },
-                options: { maintainAspectRatio: false, cutout: '66%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, boxHeight: 10, color: '#9AA0A6' } }, tooltip: tip } }
+                type: 'doughnut', data: { labels: LABELS, datasets: [{ data: LABELS.map(l => c[l]), backgroundColor: LABELS.map(l => COL[l]), borderColor: surf, borderWidth: 3 }] },
+                options: { maintainAspectRatio: false, cutout: '66%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, boxHeight: 10, color: mute } }, tooltip: tip } }
             });
             if (ch2) ch2.destroy();
             $('c2t').textContent = c2mode === 'mix' ? 'Sentiment by language mix' : 'Confidence spread';
@@ -1343,6 +1466,43 @@ da:ta enna:ta idhu:ta ithu:ta ku:ta irukku:ta iruku:ta ippo:ta athu:ta oru:ta na
             return pairs;
         }
 
+        /* ================= history ================= */
+        const hm = $('hmodal'), hb = $('hbody'), ht = $('htitle'), hback = $('hback');
+        const tagH = l => `<span class="tag ${l === 'Uncertain' ? 'fl' : ''}" style="--c:${COL[l] || COL.Neutral}">${esc(String(l).toUpperCase())}</span>`;
+        const cut = (s, n) => s.length > n ? s.slice(0, n) + '…' : s;
+        function openHist() { hm.classList.remove('hide'); showHistList(); }
+        function closeHist() { hm.classList.add('hide'); }
+        async function showHistList() {
+            ht.textContent = 'History'; hback.classList.add('hide');
+            hb.innerHTML = '<div class="empty">Loading…</div>';
+            let rows;
+            try {
+                const r = await fetch('/history'); if (!r.ok) throw 0; rows = await r.json();
+            } catch (e) { hb.innerHTML = '<div class="empty">History needs the LinguaLens server. Start python app.py and open http://127.0.0.1:5000.</div>'; return; }
+            if (!rows.length) { hb.innerHTML = '<div class="empty">No history yet. Analyse something first.</div>'; return; }
+            hb.innerHTML = `<table class="mini"><tr><th>Date</th><th>Type</th><th>Source</th><th>Total</th><th>Summary</th><th></th></tr>` +
+                rows.map(r => `<tr><td class="mono">${esc(r.created_at)}</td><td>${esc(r.source_type)}</td><td>${esc(cut(r.source, 60))}</td><td class="mono">${r.total}</td>
+        <td>${Object.entries(r.summary).map(([k, v]) => `${esc(k)}: ${v}`).join(', ')}</td>
+        <td style="white-space:nowrap"><button class="btn sm" data-v="${r.id}">View</button> <button class="btn sm" data-d="${r.id}">Delete</button></td></tr>`).join('') + '</table>';
+            hb.querySelectorAll('[data-v]').forEach(b => b.onclick = () => showHistDetail(+b.dataset.v));
+            hb.querySelectorAll('[data-d]').forEach(b => b.onclick = async () => { await fetch('/history/' + b.dataset.d, { method: 'DELETE' }); showHistList(); });
+        }
+        async function showHistDetail(id) {
+            hb.innerHTML = '<div class="empty">Loading…</div>';
+            let h;
+            try { const r = await fetch('/history/' + id); if (!r.ok) throw 0; h = await r.json(); }
+            catch (e) { hb.innerHTML = '<div class="empty">Could not load this entry.</div>'; return; }
+            ht.textContent = `${h.source_type} · ${cut(h.source, 70)}`; hback.classList.remove('hide');
+            hb.innerHTML = `<div class="sum">${esc(h.created_at)} · ${h.total} comments<div class="badges">${Object.entries(h.summary).map(([k, v]) => `<span class="badge">${esc(k)} · ${v}</span>`).join('')}</div></div>
+      <table class="mini"><tr><th>#</th><th>Comment</th><th>Sentiment</th><th>Confidence</th></tr>` +
+                h.results.map((r, i) => `<tr><td class="mono">${i + 1}</td><td>${esc(r.text)}</td><td>${tagH(r.label)}</td><td class="mono">${r.confidence !== undefined ? Math.round(r.confidence * 100) + '%' : ''}</td></tr>`).join('') + '</table>';
+        }
+        $('histBtn').onclick = openHist;
+        $('hclose').onclick = closeHist;
+        hback.onclick = showHistList;
+        hm.onclick = e => { if (e.target === hm) closeHist(); };
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeHist(); });
+
         /* ================= report ================= */
         $('repBtn').onclick = e => { e.stopPropagation(); $('repPop').classList.toggle('hide'); };
         document.addEventListener('click', () => $('repPop').classList.add('hide'));
@@ -1362,9 +1522,7 @@ da:ta enna:ta idhu:ta ithu:ta ku:ta irukku:ta iruku:ta ippo:ta athu:ta oru:ta na
         /* ================= boot ================= */
         (async () => {
             await detect();
-            $('text').value = SAMPLE.join('\n');
-            renderPreview();
-            await analyze();
+            renderAll();
         })();
     </script>
 </body>
